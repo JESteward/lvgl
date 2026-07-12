@@ -52,7 +52,7 @@ static int32_t chord_length(int16_t radius, int16_t angle_degrees)
     angle_degrees %= 360;
     if(angle_degrees < 0) angle_degrees += 360;
     int32_t sin_value = lv_trigo_sin(angle_degrees / 2);
-    int64_t chord_length = 2 * radius * sin_value / 32768.0;
+    int64_t chord_length = 2 * radius * sin_value / 32768;
     return (int32_t)chord_length ;
 }
 

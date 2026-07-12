@@ -19,6 +19,10 @@ extern "C" {
  *      DEFINES
  *********************/
 
+#if LV_USE_DRAW_EVE
+       //Exclude all this file to avoid redefining what is in the EVE GPU driver.
+#else  //NOT LV_USE_DRAW_EVE
+
 /* ft81x and ft80x each define exclusive
  * definitions. Define ft81x for now.
  *
@@ -838,6 +842,8 @@ extern "C" {
 /**********************
  *      MACROS
  **********************/
+
+#endif //NOT LV_USE_DRAW_EVE
 
 #ifdef __cplusplus
 } /*extern "C"*/

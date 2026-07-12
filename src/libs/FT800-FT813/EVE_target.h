@@ -5,8 +5,8 @@
 #include "../../draw/eve/lv_draw_eve_private.h"
 #include "../../core/lv_global.h"
 
-#define lv_eve_write_buf (LV_GLOBAL_DEFAULT()->draw_eve_unit->lv_eve_write_buf)
-#define lv_eve_write_buf_len (LV_GLOBAL_DEFAULT()->draw_eve_unit->lv_eve_write_buf_len)
+#define _lv_eve_write_buf (LV_GLOBAL_DEFAULT()->draw_eve_unit->lv_eve_write_buf)
+#define _lv_eve_write_buf_len (LV_GLOBAL_DEFAULT()->draw_eve_unit->lv_eve_write_buf_len)
 
 static inline void lv_eve_target_flush_write_buf(void);
 
@@ -39,10 +39,10 @@ static inline void EVE_pdn_clear(void)
 static inline void spi_transmit(uint8_t data)
 {
 #if LV_DRAW_EVE_WRITE_BUFFER_SIZE_INTERNAL
-    if(lv_eve_write_buf_len == sizeof(lv_eve_write_buf)) {
+    if(_lv_eve_write_buf_len == sizeof(_lv_eve_write_buf)) {
         lv_eve_target_flush_write_buf();
     }
-    lv_eve_write_buf[lv_eve_write_buf_len++] = data;
+    _lv_eve_write_buf[_lv_eve_write_buf_len++] = data;
 #else
     lv_draw_eve_unit_g->op_cb(lv_draw_eve_unit_g->disp, LV_DRAW_EVE_OPERATION_SPI_SEND, &data, sizeof(data));
 #endif
@@ -54,14 +54,14 @@ static inline void spi_transmit_32(uint32_t data)
     data = lv_swap_bytes_32(data);
 #endif
 #if LV_DRAW_EVE_WRITE_BUFFER_SIZE_INTERNAL
-    if(lv_eve_write_buf_len + 4 > sizeof(lv_eve_write_buf)) {
+    if(_lv_eve_write_buf_len + 4 > sizeof(_lv_eve_write_buf)) {
         lv_eve_target_flush_write_buf();
     }
     uint8_t * buf4 = (uint8_t *) &data;
-    lv_eve_write_buf[lv_eve_write_buf_len++] = buf4[0];
-    lv_eve_write_buf[lv_eve_write_buf_len++] = buf4[1];
-    lv_eve_write_buf[lv_eve_write_buf_len++] = buf4[2];
-    lv_eve_write_buf[lv_eve_write_buf_len++] = buf4[3];
+    _lv_eve_write_buf[_lv_eve_write_buf_len++] = buf4[0];
+    _lv_eve_write_buf[_lv_eve_write_buf_len++] = buf4[1];
+    _lv_eve_write_buf[_lv_eve_write_buf_len++] = buf4[2];
+    _lv_eve_write_buf[_lv_eve_write_buf_len++] = buf4[3];
 #else
     lv_draw_eve_unit_g->op_cb(lv_draw_eve_unit_g->disp, LV_DRAW_EVE_OPERATION_SPI_SEND, &data, sizeof(data));
 #endif
@@ -76,12 +76,12 @@ static inline void lv_eve_target_spi_transmit_buf(const void * data, uint32_t si
 static inline void lv_eve_target_flush_write_buf(void)
 {
 #if LV_DRAW_EVE_WRITE_BUFFER_SIZE_INTERNAL
-    if(lv_eve_write_buf_len == 0) {
+    if(_lv_eve_write_buf_len == 0) {
         return;
     }
-    lv_draw_eve_unit_g->op_cb(lv_draw_eve_unit_g->disp, LV_DRAW_EVE_OPERATION_SPI_SEND, lv_eve_write_buf,
-                              lv_eve_write_buf_len);
-    lv_eve_write_buf_len = 0;
+    lv_draw_eve_unit_g->op_cb(lv_draw_eve_unit_g->disp, LV_DRAW_EVE_OPERATION_SPI_SEND, _lv_eve_write_buf,
+                              _lv_eve_write_buf_len);
+    _lv_eve_write_buf_len = 0;
 #endif
 }
 
